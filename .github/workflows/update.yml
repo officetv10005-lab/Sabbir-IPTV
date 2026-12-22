@@ -1,0 +1,23 @@
+name: Update playlist
+on:
+  schedule:
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and save
+        env:
+          URL: 'https://iptv-nexus-xtream.bulutworks.workers.dev/m3u?country=af,al,dz,ad,ao,ag,ar,am,aw,au,at,az,bs,bh,bd,bb,by,be,bz,bj,bo,bq,ba,br,vg,bn,bg,bf,bi,kh,cm,ca,cv,td,cl,cn,co,cr,hr,cu,cw,cy,cz,cd,dk,do,ec,eg,sv,gq,er,ee,et,fi,fr,gf,gm,ge,de,gh,gr,gp,gu,gt,gn,gy,ht,hn,hk,hu,is,in,id,ir,iq,ie,il,it,ci,jm,jp,jo,kz,ke,xk,kw,kg,la,lv,lb,ly,lt,lu,mo,mw,my,mv,ml,mt,mq,mr,mx,md,mc,mn,me,ma,mz,mm,na,np,nl,nc,nz,ni,ne,ng,kp,mk,no,om,pk,ps,pa,pg,py,pe,ph,pl,pt,pr,qa,cg,ro,ru,rw,kn,lc,vc,ws,sm,sa,sn,rs,sl,sg,sx,sk,si,so,za,kr,ss,es,lk,sd,sr,se,ch,sy,tw,tj,tz,th,tg,tt,tn,tr,tm,ug,ua,ae,uk,us,uy,uz,va,ve,vn,eh,ye,zw&category=auto,animation,business,classic,comedy,cooking,culture,documentary,education,entertainment,family,general,interactive,kids,legislative,lifestyle,movies,music,news,outdoor,public,relax,religious,series,science,shop,sports,travel,weather&language=eng,spa,rus,por,fra,ara,ita,hin,deu,ron,zho,tur,fas,nld,hun,pol,ukr,ind,vie,dan,swe,tam,ell,bul,ben,ces,urd,kor,nor,mal,tha,pan,slk,tel,fin,heb,cat,kaz,sqi,mon,srp,kur,kan,hrv,mkd,khm,swa,aze,guj,jpn,pus,mar,pap,mya,slv,asm,bel,lit,tgk,hat,kat,lav,msa,sin,bos,lug,prd,nep,ori,bho,kir,som,tgl,yue,glg,hye,div,est,eus,tuk,ltz,mlt,und,uzb,amh,cmn,kin,mai,cnr,afr,gle,hau,jav,lao,lin,wol,fil,isl,rom,zza,kik,mak,mri,run,yor,aii,arb,ceb,cgg,dje,fon,ful,gla,hmn,icr,kok,lat,mos,ory,tmh,ttj,uig,abk,acf,ach,acm,adh,afg,aho,alz,arz,asp,ayb,aym,bak,bam,bba,bbo,bib,bod,box,chn,ckb,cym,czh,dgi,dyu,ewe,far,fry,fuc,gcf,gej,gom,grn,gug,guw,gux,hmo,hne,iku,its,kab,kbp,kdi,kmz,kon,koo,lah,laj,lee,lob,lua,luo,lus,man,mkw,mnk,nan,nbl,nya,nyn,nyo,pam,pga,que,rif,rkm,sah,sat,sbd,scn,ser,sfs,shi,shy,smo,snd,srb,ssw,stj,sun,svc,sym&online=1&group=country'
+        run: |
+          curl -fsSL "$URL" -o new.m3u
+          grep -q "#EXTINF" new.m3u
+          mv new.m3u all.m3u
+          git config user.name "bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add all.m3u
+          git diff --cached --quiet || (git commit -m "update playlist" && git push)
